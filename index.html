@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>路口安全 AI 離線辨識系統 — 學員入口</title>
+    <title>路口安全 AI 影片辨識系統 — 系統入口</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root { --primary-blue: #1e3c72; --secondary-blue: #2a5298; }
@@ -18,59 +18,54 @@
 </head>
 <body>
 
-    <!-- 導覽列 -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
         <div class="container">
-            <a class="navbar-brand fw-bold fs-4" href="#">🚦 路口安全 AI 離線辨識系統</a>
+            <a class="navbar-brand fw-bold fs-4" href="#">🚦 路口安全 AI 影片辨識系統</a>
             <div class="ms-auto">
                 <a class="btn btn-outline-warning btn-sm fw-bold" href="teach.html">📖 操作教學手冊</a>
             </div>
         </div>
     </nav>
 
-    <!-- 主視覺 -->
     <div class="hero-banner text-center mb-5">
         <div class="container">
-            <span class="badge bg-warning text-dark px-3 py-2 mb-3 fw-bold">Edge AI 實務工作坊</span>
-            <h1 class="display-5 fw-bold mb-3">🚦 紅綠燈與斑馬線 AI 離線辨識系統</h1>
+            <span class="badge bg-warning text-dark px-3 py-2 mb-3 fw-bold">Edge AI 影片串流分析</span>
+            <h1 class="display-5 fw-bold mb-3">🚦 紅綠燈與斑馬線即時影片辨識系統</h1>
             <p class="lead mx-auto" style="max-width: 720px; color: #e2e8f0;">
-                結合 YOLO26 物件偵測與靜態幾何規則引擎，純瀏覽器端離線推論。請輸入工作坊通關帳密進入系統測試區。
+                結合輕量化 YOLO26n 物件偵測與動態空間幾何引擎，純瀏覽器端即時逐幀推論，評估行車逼近路口之動態安全風險。
             </p>
         </div>
     </div>
 
-    <!-- 登入驗證卡片 -->
     <div class="container mb-5">
         <div class="card card-custom p-4 mx-auto bg-white" style="max-width: 440px;">
-            <h4 class="fw-bold text-center text-primary mb-3">🔐 學員系統登入</h4>
-            <p class="text-muted small text-center mb-4">為保護模型權重資源，請輸入課堂提供的帳號與密碼</p>
+            <h4 class="fw-bold text-center text-primary mb-3">🔐 系統驗證入口</h4>
+            <p class="text-muted small text-center mb-4">請輸入通行密碼進入即時影片辨識測試台</p>
             
             <div class="mb-3">
-                <label class="form-label fw-bold small">學員帳號</label>
-                <input type="text" id="userInput" class="form-control" placeholder="例如：student">
+                <label class="form-label fw-bold small">使用者帳號</label>
+                <input type="text" id="userInput" class="form-control" placeholder="例如：student" value="student">
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold small">通關密碼</label>
                 <input type="password" id="passInput" class="form-control" placeholder="請輸入通關密碼" onkeyup="if(event.key==='Enter') enterSystem()">
             </div>
             
-            <button class="btn btn-primary w-100 fw-bold py-2" onclick="enterSystem()">驗證並進入辨識系統 🚀</button>
+            <button class="btn btn-primary w-100 fw-bold py-2" onclick="enterSystem()">驗證並進入影片辨識系統 🚀</button>
             <div id="loginMsg" class="text-danger small text-center mt-2 fw-bold"></div>
         </div>
     </div>
 
     <script>
-       function enterSystem() {
-    const user = document.getElementById('userInput').value.trim();
-    const pass = document.getElementById('passInput').value.trim();
-
-    if (pass === "workshop2026") {
-        // 直接跳轉到同一層的 system.html
-        window.location.href = "./ctroa/system.html";
-    } else {
-        document.getElementById('loginMsg').innerText = "⚠️ 帳號或通關密碼錯誤！";
-    }
-}
+        function enterSystem() {
+            const pass = document.getElementById('passInput').value.trim();
+            if (pass === "workshop2026") {
+                // 請確認 system.html 實際位於 ./ctroa/system.html 還是 ./system.html
+                window.location.href = "./ctroa/system.html";
+            } else {
+                document.getElementById('loginMsg').innerText = "⚠️ 通關密碼錯誤！";
+            }
+        }
     </script>
 </body>
 </html>
