@@ -377,14 +377,17 @@
         }
 
         // 空間幾何防誤判過濾器：排除 WoWtchout 等影片平台頂部寬幅浮水印
-        function isFalseWatermark(className, x, y, bw, bh, origW, origH) {
-            if (className !== 'traffic light') return false;
-            // 1. 位於畫面最上方 14% 區域內，且框寬超過畫面 13%（典型平台橫幅 Logo）
-            if (y < origH * 0.14 && bw > origW * 0.13) return true;
-            // 2. 位於畫面最上方 14% 區域內，且橫向特別扁長（寬高比 > 3.2）
-            if (y < origH * 0.14 && (bw / Math.max(bh, 1)) > 3.2) return true;
-            return false;
-        }
+            function isFalseWatermark(className, x, y, bw, bh, origW, origH) {
+                if (className !== 'traffic light') return false;
+            
+                // 1. 紅綠燈不可能出現在畫面下半部（柏油路/車頭蓋區，y 座標超過畫面 62% 一律過濾）
+                if (y > origH * 0.62) return true;
+            
+                // 2. 排除畫面最頂端 14% 內的寬幅平台橫幅（框寬超過 13% 或特別扁長）
+                if (y < origH * 0.14 && (bw > origW * 0.13 || (bw / Math.max(bh, 1)) > 3.2)) return true;
+            
+                return false;
+            }
 
         // =========================================================================
         // 【模型區 4：ONNX 輸出張量解析與非極大值抑制 (NMS)】
