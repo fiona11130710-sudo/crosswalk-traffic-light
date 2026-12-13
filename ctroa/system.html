@@ -442,6 +442,11 @@
                     const bh = h * (origH / 640);
 
                     const className = CLASSES[classId] || `class_${classId}`;
+                    // 過濾誤判規則：排除畫面最頂端邊緣的橫幅平台浮水印
+                    if (className === 'traffic light') {
+                    const isTopBanner = (y < origH * 0.12) && (bw > origW * 0.15);
+                    if (isTopBanner) continue; // 直接略過頂部浮水印
+                    }
                     boxes.push({ x, y, w: bw, h: bh, score: maxScore, classId, className });
                 }
             }
