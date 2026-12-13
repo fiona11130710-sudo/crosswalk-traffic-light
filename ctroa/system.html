@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>路口安全 AI 離線辨識系統 (ONNX Runtime)</title>
+    <title>路口安全 AI 即時影片辨識系統 (ONNX Runtime)</title>
     <!-- 引入 Bootstrap 5 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- 引入 ONNX Runtime Web CDN -->
@@ -50,10 +50,12 @@
 
         canvas {
             max-width: 100%;
+            max-height: 580px;
             height: auto;
             border-radius: 10px;
             border: 2px solid #dee2e6;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            background-color: #181a1f;
         }
 
         .section-title {
@@ -80,17 +82,18 @@
     <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top">
         <div class="container">
             <a class="navbar-brand fw-bold fs-4" href="#">
-                🚦 路口安全 AI 離線辨識系統
+                🚦 路口安全 AI 即時影片辨識系統
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
                     <li class="nav-item"><a class="nav-link text-white" href="#standards">評估標準</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="#features">核心技術</a></li>
-                    <li class="nav-item"><a class="nav-link text-white fw-bold ms-2" href="#system-demo">👉 實作測試區</a></li>
+                    <li class="nav-item"><a class="nav-link text-white fw-bold ms-2" href="#system-demo">👉 影片實測區</a></li>
                     <li class="nav-item"><a class="nav-link text-warning fw-bold ms-2" href="../teach.html">📖 教學手冊</a></li>
+                    <li class="nav-item ms-lg-3"><span id="judgeBadge" class="badge bg-secondary">JUDGE API 載入中</span></li>
                 </ul>
             </div>
         </div>
@@ -99,13 +102,13 @@
     <!-- 2. Hero 主視覺 Banner -->
     <div class="hero-banner text-center mb-5">
         <div class="container">
-            <span class="badge bg-warning text-dark px-3 py-2 mb-3 fw-bold fs-6 shadow-sm">Edge AI 多目標實境展演</span>
-            <h1 class="display-5 fw-bold mb-3">🚦 紅綠燈與斑馬線 AI 離線辨識系統</h1>
+            <span class="badge bg-warning text-dark px-3 py-2 mb-3 fw-bold fs-6 shadow-sm">Edge AI 影片串流即時展演</span>
+            <h1 class="display-5 fw-bold mb-3">🚦 紅綠燈與斑馬線即時影片辨識系統</h1>
             <p class="lead mx-auto" style="max-width: 780px; color: #e2e8f0; font-size: 1.15rem;">
-                結合 YOLO 多目標物件偵測與靜態幾何規則引擎，同時定位路口號誌與斑馬線空間座標，自動評估退縮距離與視線死角風險。
+                結合輕量化 YOLO 多目標物件偵測與動態空間幾何引擎，支援行車影片逐幀即時推論，同步評估路口號誌狀態、退縮距離與動態逼近風險。
             </p>
             <div class="mt-3">
-                <a href="#system-demo" class="btn btn-warning btn-lg fw-bold px-4 shadow me-2">體驗離線辨識 🚀</a>
+                <a href="#system-demo" class="btn btn-warning btn-lg fw-bold px-4 shadow me-2">體驗影片辨識 🚀</a>
                 <a href="../teach.html" class="btn btn-outline-light btn-lg fw-bold px-4">查看完整操作手冊 📖</a>
             </div>
         </div>
@@ -118,35 +121,35 @@
             <div class="row g-4">
                 <div class="col-lg-6">
                     <div class="card card-custom h-100 p-4 bg-white">
-                        <h3 class="section-title text-primary">📐 多目標安全評估標準 (Rule-Based)</h3>
-                        <p class="text-muted">本系統依據標準駕駛視野與道路幾何比例，針對兩大核心目標進行標註與分析：</p>
+                        <h3 class="section-title text-primary">📐 多目標與動態安全評估標準</h3>
+                        <p class="text-muted">本系統依據標準駕駛視野與連續影片動態變化，針對兩大核心目標進行即時分析：</p>
 
                         <div class="stat-card-info p-3 bg-light rounded-3 mb-3">
                             <h6 class="fw-bold text-primary mb-1">🔵 號誌定位偵測 (Traffic Light)</h6>
                             <small class="text-secondary">即時框選路口紅綠燈位置，確保駕駛於遠端即能掌握號誌路權狀態。</small>
                         </div>
                         <div class="stat-card-danger p-3 bg-light rounded-3 mb-3">
-                            <h6 class="fw-bold text-danger mb-1">🔴 斑馬線視線盲區門檻 (18% / 25%)</h6>
-                            <small class="text-secondary">斑馬線底邊距離影像底部小於 18%，或高度佔比超過 25% 時，代表過於貼近轉角或車頭盲區。</small>
+                            <h6 class="fw-bold text-danger mb-1">🔴 斑馬線盲區與未減速逼近門檻 (18% / 25%)</h6>
+                            <small class="text-secondary">斑馬線底邊距離畫面底部小於 18%、高度佔比超過 25%，或連續幀框體快速膨脹逼近時，判定為高風險。</small>
                         </div>
                         <div class="stat-card-success p-3 bg-light rounded-3">
                             <h6 class="fw-bold text-success mb-1">🟢 斑馬線安全退縮標準</h6>
-                            <small class="text-secondary">符合安全緩衝距離，車輛轉彎時擁有充足視野與應變反應時間。</small>
+                            <small class="text-secondary">符合安全緩衝距離，車輛接近或轉彎時擁有充足視野與應變反應時間。</small>
                         </div>
                     </div>
                 </div>
 
                 <div class="col-lg-6">
                     <div class="card card-custom h-100 p-4 bg-white">
-                        <h3 class="section-title text-primary">💡 營隊教學與架構延伸</h3>
-                        <p class="text-muted">本專案展示了完整的端到端（End-to-End）多類別 Edge AI 應用開發實踐流程：</p>
+                        <h3 class="section-title text-primary">💡 營隊教學與影片架構延伸</h3>
+                        <p class="text-muted">本專案展示了完整的端到端（End-to-End）多類別 Edge AI 影片應用開發實踐流程：</p>
                         <ol class="list-group list-group-numbered list-group-flush mb-3">
-                            <li class="list-group-item bg-transparent"><b>多類別標註與訓練：</b>使用 Roboflow 標註影像，並於 Google Colab 訓練 YOLO26 模型。</li>
-                            <li class="list-group-item bg-transparent"><b>跨平台輕量化：</b>將 `.pt` 模型轉檔為跨平台 ONNX 通用格式。</li>
-                            <li class="list-group-item bg-transparent"><b>前端多目標解析：</b>透過 HTML5 + Canvas + JS 實現純地端推理與視覺化呈報。</li>
+                            <li class="list-group-item bg-transparent"><b>多類別標註與訓練：</b>使用 Roboflow 標註影像，並於 Google Colab 訓練輕量化 YOLO 模型。</li>
+                            <li class="list-group-item bg-transparent"><b>跨平台輕量化：</b>將 `.pt` 模型轉檔為跨平台 ONNX 通用格式，兼顧瀏覽器高幀率推論。</li>
+                            <li class="list-group-item bg-transparent"><b>影片串流逐幀解析：</b>透過 <code>requestAnimationFrame</code> 防塞車排程與動態面積追蹤，實現流暢即時預警。</li>
                         </ol>
                         <div class="alert alert-info mb-0 small">
-                            <b>👨‍💻 課堂實作提示：</b>模型接口集中於原始碼底部的 <code>&lt;script&gt;</code> 區塊（標註為【模型區 1～4】），學員可自行調整類別名稱與信心度門檻！
+                            <b>👨‍💻 課堂與競賽提示：</b>模型接口集中於原始碼底部的 <code>&lt;script&gt;</code> 區塊（標註為【模型區 1～4】），並內建 <code>window.JUDGE_API</code> 供線上自動評分系統呼叫！
                         </div>
                     </div>
                 </div>
@@ -160,39 +163,48 @@
                 <div class="col-md-4">
                     <div class="card card-custom p-4 h-100 bg-white">
                         <div class="fs-1 mb-2">⚡</div>
-                        <h5 class="fw-bold">純地端推論 (Edge AI)</h5>
-                        <p class="text-muted small mb-0">採用 ONNX Runtime Web 技術，所有數據與照片皆在瀏覽器端運算完畢，免後端伺服器且高隱私。</p>
+                        <h5 class="fw-bold">瀏覽器即時影片串流</h5>
+                        <p class="text-muted small mb-0">採用 ONNX Runtime Web 技術與防塞車跳幀機制，無需後端 GPU 即可在瀏覽器流暢處理行車影片。</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="card card-custom p-4 h-100 bg-white">
                         <div class="fs-1 mb-2">🎯</div>
                         <h5 class="fw-bold">雙目標 YOLO 空間標定</h5>
-                        <p class="text-muted small mb-0">基於輕量化 YOLO26 模型，同時定位道路影像中的斑馬線（Crosswalk）與紅綠燈（Traffic Light）。</p>
+                        <p class="text-muted small mb-0">基於輕量化 YOLO 模型，同時定位道路畫面中的斑馬線（Crosswalk）與紅綠燈（Traffic Light）。</p>
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="card card-custom p-4 h-100 bg-white">
                         <div class="fs-1 mb-2">🧠</div>
-                        <h5 class="fw-bold">幾何規則決策引擎</h5>
-                        <p class="text-muted small mb-0">超越單純物件畫框，透過底邊退縮距離（18%）與面積佔比（25%）門檻產出自動化安全分析報告。</p>
+                        <h5 class="fw-bold">時序動態風險決策引擎</h5>
+                        <p class="text-muted small mb-0">結合底邊距離（18%）、高度佔比（25%）與連續幀逼近速率，即時產出動態安全預警報告。</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 5. 核心實作測試區塊 -->
+        <!-- 5. 核心實作測試區塊（支援照片與影片） -->
         <section id="system-demo" class="mb-5">
             <div class="card card-custom p-4 bg-white">
-                <h3 class="section-title text-primary text-center mb-2">📷 紅綠燈 & 斑馬線離線 AI 辨識系統</h3>
-                <p class="text-muted text-center mb-4">請選擇或拖曳路口街景照片，系統將自動辨識紅綠燈與斑馬線並計算幾何風險</p>
+                <h3 class="section-title text-primary text-center mb-2">🎬 紅綠燈 & 斑馬線即時影片 / 照片 AI 辨識系統</h3>
+                <p class="text-muted text-center mb-4">請選擇行車記錄器影片（MP4 / WebM）或街景照片，系統將即時逐幀辨識並計算動態幾何風險</p>
                 
                 <div class="d-flex flex-column align-items-center">
-                    <input class="form-control form-control-lg mb-2" type="file" id="imageInput" accept="image/*" style="max-width: 500px;" disabled>
-                    <div id="status" class="fw-bold text-success my-2 fs-6">⏳ 正在載入 ONNX 模型中，請稍候...</div>
+                    <div class="d-flex gap-2 justify-content-center w-100 mb-2" style="max-width: 560px;">
+                        <input class="form-control form-control-lg" type="file" id="mediaInput" accept="image/*,video/*" disabled>
+                        <button id="playPauseBtn" class="btn btn-primary btn-lg text-nowrap d-none">⏸ 暫停</button>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 my-2">
+                        <div id="status" class="fw-bold text-success fs-6">⏳ 正在載入 ONNX 模型中，請稍候...</div>
+                        <span id="fpsBadge" class="badge bg-dark fs-6 d-none">推論速度: -- FPS (-- ms)</span>
+                    </div>
                     
                     <div class="mt-3 text-center w-100">
                         <canvas id="outputCanvas"></canvas>
+                        <!-- 隱藏的影片播放器，用於逐幀擷取畫面送入 ONNX 推論 -->
+                        <video id="videoPlayer" class="d-none" playsinline muted loop></video>
                     </div>
                 </div>
             </div>
@@ -203,7 +215,7 @@
     <!-- 頁尾區塊 -->
     <footer class="bg-dark text-white text-center py-4 mt-5">
         <div class="container">
-            <p class="mb-1 fw-bold">🚦 路口安全 AI 離線辨識系統 (ONNX Runtime)</p>
+            <p class="mb-1 fw-bold">🚦 路口安全 AI 即時影片辨識系統 (ONNX Runtime)</p>
             <small class="text-white-50">專題與資訊營隊教學展示作品 &copy; 2026 All Rights Reserved.</small>
         </div>
     </footer>
@@ -211,8 +223,16 @@
     <!-- JavaScript 邏輯程式碼 -->
     <script>
         let session = null;
+        let isInferencing = false;
+        let rafId = null;
+        let prevMaxCrosswalkHeightRatio = 0; // 用於追蹤前後幀斑馬線放大速率
+
         const statusDiv = document.getElementById('status');
-        const imageInput = document.getElementById('imageInput');
+        const fpsBadge = document.getElementById('fpsBadge');
+        const judgeBadge = document.getElementById('judgeBadge');
+        const mediaInput = document.getElementById('mediaInput');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const videoPlayer = document.getElementById('videoPlayer');
         const canvas = document.getElementById('outputCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -224,92 +244,179 @@
 
         // =========================================================================
         // 【模型區 2：載入 ONNX 模型檔案】
-        // 若你的模型檔名不同，請修改 './best.onnx'
+        // 保留你原本的 ./awebr28.onnx 路徑
         // =========================================================================
         async function initModel() {
             try {
-                session = await ort.InferenceSession.create('./awebr28.onnx');
-                statusDiv.innerText = "✅ 模型載入完成！請選擇圖片進行辨識。";
-                imageInput.disabled = false;
+                session = await ort.InferenceSession.create('./awebr28.onnx', {
+                    executionProviders: ['wasm']
+                });
+                statusDiv.innerText = "✅ 模型載入完成！請選擇影片或照片進行即時辨識。";
+                mediaInput.disabled = false;
+                judgeBadge.className = "badge bg-success";
+                judgeBadge.innerText = "JUDGE API 就緒";
             } catch (e) {
-                statusDiv.innerText = "❌ 模型載入失敗，請確認 best.onnx 是否放在同目錄下。";
+                statusDiv.className = "fw-bold text-danger fs-6";
+                statusDiv.innerText = "❌ 模型載入失敗，請確認 awebr28.onnx 是否放在同目錄下。";
+                judgeBadge.className = "badge bg-danger";
+                judgeBadge.innerText = "模型載入失敗";
                 console.error(e);
             }
         }
 
-        imageInput.addEventListener('change', async (e) => {
+        // 監聽圖片或影片上傳
+        mediaInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file || !session) return;
 
-            const img = new Image();
-            img.src = URL.createObjectURL(file);
+            // 重置先前的播放狀態與時序紀錄
+            if (rafId) cancelAnimationFrame(rafId);
+            videoPlayer.pause();
+            prevMaxCrosswalkHeightRatio = 0;
 
-            img.onload = async () => {
-                canvas.width = img.width;
-                canvas.height = img.height;
-                ctx.drawImage(img, 0, 0);
+            const fileUrl = URL.createObjectURL(file);
 
-                statusDiv.innerText = "⚡ 正在進行地端 AI 推理與多目標風險計算...";
-                
-                const tensor = await preprocessImage(img);
-                const results = await session.run({ images: tensor });
-                
-                // =================================================================
-                // 【模型區 3：設定模型信心度門檻 (Confidence Threshold)】
-                // 0.35 代表信心度 35% 以上才顯示框線，可依小物件偵測需求調整
-                // =================================================================
-                const boxes = postprocess(results, img.width, img.height, 0.35);
-                
-                ctx.drawImage(img, 0, 0);
-                
+            if (file.type.startsWith('image/')) {
+                playPauseBtn.classList.add('d-none');
+                const img = new Image();
+                img.onload = async () => {
+                    await processSingleFrame(img, img.naturalWidth, img.naturalHeight, false);
+                };
+                img.src = fileUrl;
+            } else if (file.type.startsWith('video/')) {
+                playPauseBtn.classList.remove('d-none');
+                playPauseBtn.innerText = "⏸ 暫停";
+                statusDiv.className = "fw-bold text-primary fs-6";
+                statusDiv.innerText = "🎬 影片即時逐幀辨識中...";
+
+                videoPlayer.src = fileUrl;
+                videoPlayer.onloadedmetadata = () => {
+                    videoPlayer.play();
+                    videoInferenceLoop();
+                };
+            }
+        });
+
+        // 影片播放 / 暫停切換按鈕
+        playPauseBtn.addEventListener('click', () => {
+            if (videoPlayer.paused) {
+                videoPlayer.play();
+                playPauseBtn.innerText = "⏸ 暫停";
+                videoInferenceLoop();
+            } else {
+                videoPlayer.pause();
+                playPauseBtn.innerText = "▶ 繼續";
+            }
+        });
+
+        // 影片逐幀推論迴圈（防塞車設計：上一幀算完才抓最新一幀，避免畫面延遲累積）
+        function videoInferenceLoop() {
+            if (videoPlayer.paused || videoPlayer.ended) return;
+
+            if (!isInferencing && videoPlayer.readyState >= 2) {
+                isInferencing = true;
+                processSingleFrame(videoPlayer, videoPlayer.videoWidth, videoPlayer.videoHeight, true)
+                    .finally(() => {
+                        isInferencing = false;
+                    });
+            }
+            rafId = requestAnimationFrame(videoInferenceLoop);
+        }
+
+        // 統一處理單張圖片或單一影片幀的完整推論管線
+        async function processSingleFrame(sourceElement, origW, origH, isVideo) {
+            const t0 = performance.now();
+            const tensor = preprocessSource(sourceElement);
+            const results = await session.run({ [session.inputNames[0]]: tensor });
+
+            // =================================================================
+            // 【模型區 3：設定模型信心度門檻 (Confidence Threshold)】
+            // =================================================================
+            const boxes = postprocess(results, origW, origH, 0.35);
+            const latencyMs = performance.now() - t0;
+            const fps = 1000 / Math.max(latencyMs, 1);
+
+            // 更新效能標籤
+            fpsBadge.classList.remove('d-none');
+            fpsBadge.innerText = `推論速度: ${fps.toFixed(1)} FPS (${latencyMs.toFixed(1)} ms)`;
+
+            // 繪製畫面與框線
+            canvas.width = origW;
+            canvas.height = origH;
+            ctx.drawImage(sourceElement, 0, 0, origW, origH);
+            drawBoxes(boxes, isVideo);
+
+            if (!isVideo) {
                 if (boxes.length === 0) {
+                    statusDiv.className = "fw-bold text-warning fs-6";
                     statusDiv.innerText = "⚠️ 未偵測到斑馬線或紅綠燈！";
-                    drawBoxes([]);
                 } else {
                     const cwCount = boxes.filter(b => b.className === 'crosswalk').length;
                     const tlCount = boxes.filter(b => b.className === 'traffic light').length;
-                    drawBoxes(boxes);
+                    statusDiv.className = "fw-bold text-success fs-6";
                     statusDiv.innerText = `✅ 辨識完成！共找到 ${cwCount} 個斑馬線、${tlCount} 個紅綠燈。`;
                 }
-            };
-        });
+            }
 
-        // 圖片預處理：縮放至 640x640 並轉為 Float32 Tensor
-        async function preprocessImage(img) {
+            return { boxes, latencyMs };
+        }
+
+        // 影像預處理：支援 <img> 或 <video>，縮放至 640x640 並轉為 Float32 Tensor
+        function preprocessSource(source) {
             const tempCanvas = document.createElement('canvas');
             tempCanvas.width = 640;
             tempCanvas.height = 640;
             const tempCtx = tempCanvas.getContext('2d');
-            tempCtx.drawImage(img, 0, 0, 640, 640);
+            tempCtx.drawImage(source, 0, 0, 640, 640);
 
-            const imgData = tempCtx.getImageData(0, 0, 640, 640);
-            const { data } = imgData;
-            const red = [], green = [], blue = [];
+            const { data } = tempCtx.getImageData(0, 0, 640, 640);
+            const pixelCount = 640 * 640;
+            const float32Data = new Float32Array(3 * pixelCount);
 
-            for (let i = 0; i < data.length; i += 4) {
-                red.push(data[i] / 255.0);
-                green.push(data[i + 1] / 255.0);
-                blue.push(data[i + 2] / 255.0);
+            // 高效能單次迴圈寫入 CHW 格式（比陣列 push 快上許多，更適合影片即時運算）
+            for (let i = 0; i < pixelCount; i++) {
+                float32Data[i] = data[i * 4] / 255.0;                       // R
+                float32Data[i + pixelCount] = data[i * 4 + 1] / 255.0;      // G
+                float32Data[i + 2 * pixelCount] = data[i * 4 + 2] / 255.0;  // B
             }
 
-            const float32Data = new Float32Array([...red, ...green, ...blue]);
             return new ort.Tensor('float32', float32Data, [1, 3, 640, 640]);
         }
 
         // =========================================================================
         // 【模型區 4：ONNX 輸出張量解析與非極大值抑制 (NMS)】
-        // 解析 YOLO 輸出的預測矩陣 [1, 4 + numClasses, 8400]
+        // 同時相容標準 YOLO [1, 4+C, 8400] 與已內建 NMS 的 [1, N, 6] 輸出
         // =========================================================================
         function postprocess(results, origW, origH, confThreshold) {
             const outputKey = Object.keys(results)[0];
             const outputTensor = results[outputKey];
             const data = outputTensor.data;
             const dims = outputTensor.dims;
-            
+            const boxes = [];
+
+            if (dims.length === 3 && dims[2] === 6) {
+                // 相容已內建 NMS 的匯出格式 [1, num_boxes, 6]
+                for (let i = 0; i < dims[1]; i++) {
+                    const offset = i * 6;
+                    const score = data[offset + 4];
+                    if (score < confThreshold) continue;
+                    const classId = Math.round(data[offset + 5]);
+                    const x1 = data[offset] * (origW / 640);
+                    const y1 = data[offset + 1] * (origH / 640);
+                    const x2 = data[offset + 2] * (origW / 640);
+                    const y2 = data[offset + 3] * (origH / 640);
+                    boxes.push({
+                        x: x1, y: y1, w: x2 - x1, h: y2 - y1,
+                        score, classId, className: CLASSES[classId] || `class_${classId}`
+                    });
+                }
+                return boxes;
+            }
+
+            // 標準 YOLO 輸出格式 [1, 4 + numClasses, 8400]
             const numFeatures = dims[1]; 
             const numAnchors = dims[2];
             const numClasses = numFeatures - 4;
-            const boxes = [];
 
             for (let i = 0; i < numAnchors; i++) {
                 let maxScore = 0;
@@ -360,11 +467,11 @@
             const x2 = Math.min(a.x + a.w, b.x + b.w), y2 = Math.min(a.y + a.h, b.y + b.h);
             const intersection = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
             const union = (a.w * a.h) + (b.w * b.h) - intersection;
-            return intersection / union;
+            return intersection / (union + 1e-6);
         }
 
         // 在 Canvas 繪製多類別標籤並動態產生報告面板
-        function drawBoxes(boxes) {
+        function drawBoxes(boxes, isVideo = false) {
             const imgHeight = canvas.height;
             
             let resultDiv = document.getElementById("risk-report");
@@ -376,8 +483,9 @@
             }
 
             if (!boxes || boxes.length === 0) {
+                prevMaxCrosswalkHeightRatio = 0;
                 resultDiv.className = "mt-4 p-3 text-start rounded-3 bg-light border text-muted";
-                resultDiv.innerHTML = "<b>系統評估結果：</b>畫面中未偵測到斑馬線或紅綠燈。";
+                resultDiv.innerHTML = "<b>系統即時評估結果：</b>目前畫面中未偵測到斑馬線或紅綠燈。";
                 return;
             }
 
@@ -385,13 +493,28 @@
             const trafficLights = boxes.filter(b => b.className === 'traffic light');
 
             let hasHighRisk = false;
+            let maxCurrentRatio = 0;
+
             crosswalks.forEach(box => {
                 const distToBottom = imgHeight - (box.y + box.h);
                 const boxHeightRatio = box.h / imgHeight;
+                if (boxHeightRatio > maxCurrentRatio) maxCurrentRatio = boxHeightRatio;
+
                 if (distToBottom < imgHeight * 0.18 || boxHeightRatio > 0.25) {
                     hasHighRisk = true;
                 }
             });
+
+            // 影片模式專屬：計算前後幀斑馬線高度膨脹率，偵測是否快速逼近未減速
+            let isApproachingFast = false;
+            if (isVideo && prevMaxCrosswalkHeightRatio > 0 && maxCurrentRatio > 0) {
+                const deltaRatio = maxCurrentRatio - prevMaxCrosswalkHeightRatio;
+                if (deltaRatio > 0.018 && maxCurrentRatio > 0.15) {
+                    isApproachingFast = true;
+                    hasHighRisk = true;
+                }
+            }
+            prevMaxCrosswalkHeightRatio = maxCurrentRatio;
 
             let bgClass = "bg-primary-subtle border-primary";
             let overallColor = "#0d6efd";
@@ -401,10 +524,14 @@
             if (crosswalks.length > 0) {
                 bgClass = hasHighRisk ? "bg-danger-subtle border-danger" : "bg-success-subtle border-success";
                 overallColor = hasHighRisk ? "#dc3545" : "#198754";
-                riskStatus = hasHighRisk ? "🔴 高風險（斑馬線過於靠近轉角/無退縮空間）" : "🟢 安全（斑馬線退縮距離良好）";
-                suggestion = hasHighRisk 
-                    ? "⚠️ 改善建議：斑馬線過於貼近轉角或車頭盲區，轉彎車輛視線易受阻，建議向後退縮 3~5 公尺以提升安全。" 
-                    : "✅ 評估結果：該路口斑馬線佈局符合安全退縮規範，視野良好。";
+                riskStatus = isApproachingFast
+                    ? "🔴 極高風險（車輛快速逼近斑馬線，請立即減速！）"
+                    : (hasHighRisk ? "🔴 高風險（斑馬線過於靠近轉角/無退縮空間）" : "🟢 安全（斑馬線退縮距離良好）");
+                suggestion = isApproachingFast
+                    ? "🚨 動態預警：偵測到斑馬線影像快速放大，車輛正高速接近行人穿越道，請立即煞車停讓！"
+                    : (hasHighRisk 
+                        ? "⚠️ 改善建議：斑馬線過於貼近轉角或車頭盲區，轉彎車輛視線易受阻，建議向後退縮 3~5 公尺以提升安全。" 
+                        : "✅ 評估結果：該路口斑馬線佈局符合安全退縮規範，視野良好。");
             }
 
             const detectedLabels = [];
@@ -413,7 +540,7 @@
 
             resultDiv.className = `mt-4 p-4 text-start rounded-3 border ${bgClass}`;
             resultDiv.innerHTML = `
-                <h4 class="fw-bold mb-3">🚦 路口安全硬體危險度評估報告</h4>
+                <h4 class="fw-bold mb-3">🚦 路口安全即時危險度評估報告</h4>
                 <div class="row g-2">
                     <div class="col-md-6"><b>辨識目標：</b>${detectedLabels.join('、')}</div>
                     <div class="col-md-6"><b>風險等級：</b><span class="fw-bold" style="color:${overallColor};">${riskStatus}</span></div>
@@ -421,30 +548,67 @@
                 </div>
             `;
 
+            // 繪製邊界框與防裁切標籤
+            const fontSize = Math.max(14, Math.round(canvas.width / 55));
+            ctx.font = `bold ${fontSize}px sans-serif`;
+
             boxes.forEach(box => {
                 let color = "#0d6efd"; // 紅綠燈預設亮藍色框
 
                 if (box.className === 'crosswalk') {
                     const distToBottom = imgHeight - (box.y + box.h);
                     const boxHeightRatio = box.h / imgHeight;
-                    const isHighRisk = (distToBottom < imgHeight * 0.18) || (boxHeightRatio > 0.25);
+                    const isHighRisk = (distToBottom < imgHeight * 0.18) || (boxHeightRatio > 0.25) || isApproachingFast;
                     color = isHighRisk ? "#dc3545" : "#198754";
                 }
 
                 ctx.strokeStyle = color;
-                ctx.lineWidth = Math.max(4, Math.round(canvas.width / 200));
+                ctx.lineWidth = Math.max(3, Math.round(canvas.width / 220));
                 ctx.strokeRect(box.x, box.y, box.w, box.h);
 
                 const text = `${box.className} ${(box.score * 100).toFixed(1)}%`;
-                ctx.font = "bold 16px sans-serif";
                 const textWidth = ctx.measureText(text).width;
+                const labelH = fontSize + 10;
+                // 若框靠近畫面上邊緣，標籤自動改畫在框內上方避免被切掉
+                const labelY = box.y - labelH < 0 ? box.y : box.y - labelH;
                 
                 ctx.fillStyle = color;
-                ctx.fillRect(box.x, box.y - 28, textWidth + 12, 28);
+                ctx.fillRect(box.x, labelY, textWidth + 12, labelH);
                 ctx.fillStyle = "#FFFFFF";
-                ctx.fillText(text, box.x + 6, box.y - 8);
+                ctx.fillText(text, box.x + 6, labelY + fontSize);
             });
         }
+
+        // =========================================================================
+        // 【競賽裁判專用接口】自動對接 judge.py 線上自動評分系統
+        // =========================================================================
+        window.JUDGE_API = {
+            isReady: () => session !== null,
+            predictBase64: async (base64DataUrl) => {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = async () => {
+                        try {
+                            const { boxes, latencyMs } = await processSingleFrame(img, img.naturalWidth, img.naturalHeight, false);
+                            // 轉換為裁判系統統一的 {x1, y1, x2, y2, score, className} 格式
+                            const formattedBoxes = boxes.map(b => ({
+                                x1: b.x,
+                                y1: b.y,
+                                x2: b.x + b.w,
+                                y2: b.y + b.h,
+                                score: b.score,
+                                className: b.className
+                            }));
+                            resolve({ boxes: formattedBoxes, latencyMs });
+                        } catch (err) {
+                            reject(err);
+                        }
+                    };
+                    img.onerror = () => reject(new Error('Base64 image decode failed'));
+                    img.src = base64DataUrl;
+                });
+            }
+        };
 
         initModel();
     </script>
